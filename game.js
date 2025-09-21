@@ -31,9 +31,17 @@ const config = {
     width: 800,
     height: 600,
     scale: {
+        mode: Phaser.Sconst config = {
+    type: Phaser.AUTO,
+    width: 960, // Increased width for landscape
+    height: 540, // Adjusted height for 16:9 aspect ratio
+    parent: 'game-container',
+    scale: {
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH,
-        parent: 'game-container'
+        parent: 'game-container',
+        width: 960,
+        height: 540
     },
     physics: {
         default: 'arcade',
@@ -47,9 +55,7 @@ const config = {
         create: create,
         update: update
     }
-};
-
-// Game rules system
+};me rules system
 const GAME_RULES = [
     {
         id: 'reverse_controls',
@@ -222,15 +228,15 @@ function create() {
     sounds.damage = this.sound.add('damageSound', { volume: 0.5 });
     
     // Add dynamic background
-    currentBackground = this.add.image(400, 300, 'bg1').setScale(1.2);
+    currentBackground = this.add.image(480, 270, 'bg1').setScale(1.2);
     backgroundTimer = this.time.now + 30000; // Change background every 30 seconds
     
     // Create platforms
     platforms = this.physics.add.staticGroup();
-    platforms.create(400, 568, 'ground').setScale(2, 1).refreshBody();
-    platforms.create(600, 400, 'ground').setScale(0.5, 1).refreshBody();
-    platforms.create(50, 250, 'ground').setScale(0.5, 1).refreshBody();
-    platforms.create(750, 220, 'ground').setScale(0.5, 1).refreshBody();
+    platforms.create(480, 520, 'ground').setScale(2, 1).refreshBody(); // Bottom platform
+    platforms.create(750, 380, 'ground').setScale(0.5, 1).refreshBody();
+    platforms.create(200, 280, 'ground').setScale(0.5, 1).refreshBody();
+    platforms.create(500, 180, 'ground').setScale(0.5, 1).refreshBody();
 
     // Create player with proper sprite
     player = this.physics.add.sprite(100, 450, 'player_sprite');
@@ -309,7 +315,7 @@ function create() {
     });
 
     // Add instructions
-    const instructionsText = this.add.text(400, 50, 'UNSTABLE WORLD - Use Arrow Keys or WASD to move, Space to jump', {
+    const instructionsText = this.add.text(480, 50, 'UNSTABLE WORLD - Use Arrow Keys or WASD to move, Space to jump', {
         fontSize: '16px',
         fill: '#ffffff',
         stroke: '#000000',
@@ -663,16 +669,16 @@ function resetGame() {
 
 function showInstructions() {
     // Create instruction overlay
-    const overlay = this.add.rectangle(400, 300, 800, 600, 0x000000, 0.8);
+    const overlay = this.add.rectangle(480, 270, 960, 540, 0x000000, 0.8);
     
-    const instructionText = this.add.text(400, 200, 'UNSTABLE WORLD', {
+    const instructionText = this.add.text(480, 150, 'UNSTABLE WORLD', {
         fontSize: '48px',
         fill: '#ffff00',
         stroke: '#000000',
         strokeThickness: 4
     }).setOrigin(0.5);
     
-    const rulesText = this.add.text(400, 280, 
+    const rulesText = this.add.text(480, 250, 
         'HOW TO PLAY:\n\n' +
         '• Use Arrow Keys or WASD to move\n' +
         '• Press Space or W to jump\n' +
