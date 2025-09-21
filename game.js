@@ -9,8 +9,10 @@ const config = {
     height: 540,
     parent: 'game-container',
     scale: {
-        mode: Phaser.Scale.FIT,
-        autoCenter: Phaser.Scale.CENTER_BOTH
+        mode: Phaser.Scale.RESIZE, // Use RESIZE for better responsiveness
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+        min: { width: 480, height: 270 }, // Minimum size for mobile
+        max: { width: 1280, height: 720 } // Maximum size for larger screens
     },
     physics: {
         default: 'arcade',
@@ -60,26 +62,23 @@ function create() {
 
 function createMainMenu() {
     gameState = 'menu';
-    this.add.image(480, 270, 'start_menu_background').setScale(1);
-    this.add.text(480, 150, 'UNSTABLE WORLD', { fontSize: '64px', fill: '#ffffff', stroke: '#000000', strokeThickness: 8 }).setOrigin(0.5);
+    this.add.image(config.width / 2, config.height / 2, 'start_menu_background').setScale(Math.max(config.width / this.textures.get('start_menu_background').width, config.height / this.textures.get('start_menu_background').height));
+    this.add.text(config.width / 2, config.height * 0.25, 'UNSTABLE WORLD', { fontSize: '64px', fill: '#ffffff', stroke: '#000000', strokeThickness: 8 }).setOrigin(0.5);
 
-    const newGameButton = this.add.text(480, 270, 'NEW GAME', { fontSize: '32px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 20, y: 10 } }).setOrigin(0.5).setInteractive();
+    const newGameButton = this.add.text(config.width / 2, config.height * 0.5, 'NEW GAME', { fontSize: '32px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 20, y: 10 } }).setOrigin(0.5).setInteractive();
     newGameButton.on('pointerdown', () => {
         this.children.removeAll();
         createGameElements.call(this);
     });
 
-    // Add Settings and Exit buttons (placeholder functionality)
-    const settingsButton = this.add.text(480, 350, 'SETTINGS', { fontSize: '32px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 20, y: 10 } }).setOrigin(0.5).setInteractive();
+    const settingsButton = this.add.text(config.width / 2, config.height * 0.65, 'SETTINGS', { fontSize: '32px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 20, y: 10 } }).setOrigin(0.5).setInteractive();
     settingsButton.on('pointerdown', () => {
         console.log('Settings button clicked');
-        // Implement settings menu later
     });
 
-    const exitButton = this.add.text(480, 430, 'EXIT', { fontSize: '32px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 20, y: 10 } }).setOrigin(0.5).setInteractive();
+    const exitButton = this.add.text(config.width / 2, config.height * 0.8, 'EXIT', { fontSize: '32px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 20, y: 10 } }).setOrigin(0.5).setInteractive();
     exitButton.on('pointerdown', () => {
         console.log('Exit button clicked');
-        // Implement exit functionality
     });
 }
 
@@ -94,16 +93,16 @@ function createGameElements() {
     sounds.ruleChange = this.sound.add("ruleChangeSound", { volume: 0.5 });
     sounds.damage = this.sound.add("damageSound", { volume: 0.5 });
 
-    currentBackground = this.add.image(480, 270, "bg1").setScale(1.2);
+    currentBackground = this.add.image(config.width / 2, config.height / 2, "bg1").setScale(Math.max(config.width / this.textures.get('bg1').width, config.height / this.textures.get('bg1').height));
     backgroundTimer = this.time.now + 30000;
 
     platforms = this.physics.add.staticGroup();
-    platforms.create(480, 520, null).setScale(2, 1).refreshBody().setVisible(false);
-    platforms.create(750, 380, null).setScale(0.5, 1).refreshBody().setVisible(false);
-    platforms.create(200, 280, null).setScale(0.5, 1).refreshBody().setVisible(false);
-    platforms.create(500, 180, null).setScale(0.5, 1).refreshBody().setVisible(false);
+    platforms.create(config.width / 2, config.height - 20, null).setScale(config.width / 200, 1).refreshBody().setVisible(false); // Bottom platform
+    platforms.create(config.width * 0.75, config.height * 0.7, null).setScale(0.25, 1).refreshBody().setVisible(false);
+    platforms.create(config.width * 0.25, config.height * 0.5, null).setScale(0.25, 1).refreshBody().setVisible(false);
+    platforms.create(config.width * 0.5, config.height * 0.3, null).setScale(0.25, 1).refreshBody().setVisible(false);
 
-    player = this.physics.add.sprite(100, 450, 'player_sprite').setScale(0.8).setSize(28, 40);
+    player = this.physics.add.sprite(config.width * 0.1, config.height * 0.8, 'player_sprite').setScale(0.4).setSize(28, 40); // Reduced scale
     player.setBounce(0.2).setCollideWorldBounds(true);
     this.physics.add.collider(player, platforms);
 
@@ -120,16 +119,16 @@ function createGameElements() {
     cursors = this.input.keyboard.createCursorKeys();
     this.wasd = this.input.keyboard.addKeys("W,S,A,D");
 
-    scoreText = this.add.text(16, 16, "Score: 0", { fontSize: "32px", fill: "#ffffff", stroke: "#000000", strokeThickness: 4 });
-    livesText = this.add.text(16, 50, "Lives: 3", { fontSize: "32px", fill: "#ffffff", stroke: "#000000", strokeThickness: 4 });
-    ruleDisplay = this.add.text(16, 84, "", { fontSize: "20px", fill: "#ffff00", stroke: "#000000", strokeThickness: 2 });
+    scoreText = this.add.text(16, 16, "Score: 0", { fontSize: "24px", fill: "#ffffff", stroke: "#000000", strokeThickness: 4 }); // Reduced font size
+    livesText = this.add.text(16, 50, "Lives: 3", { fontSize: "24px", fill: "#ffffff", stroke: "#000000", strokeThickness: 4 }); // Reduced font size
+    ruleDisplay = this.add.text(16, 84, "", { fontSize: "18px", fill: "#ffff00", stroke: "#000000", strokeThickness: 2 }); // Reduced font size
 
     ruleTimer = this.time.now + 20000;
 
     // Create in-game mobile controls
-    mobileLeftBtn = this.add.text(50, 480, '←', { fontSize: '40px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 20, y: 10 } }).setOrigin(0.5).setInteractive().setScrollFactor(0);
-    mobileRightBtn = this.add.text(150, 480, '→', { fontSize: '40px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 20, y: 10 } }).setOrigin(0.5).setInteractive().setScrollFactor(0);
-    mobileJumpBtn = this.add.text(850, 480, 'JUMP', { fontSize: '30px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 20, y: 10 } }).setOrigin(0.5).setInteractive().setScrollFactor(0);
+    mobileLeftBtn = this.add.text(config.width * 0.1, config.height * 0.9, '←', { fontSize: '30px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 15, y: 8 } }).setOrigin(0.5).setInteractive().setScrollFactor(0);
+    mobileRightBtn = this.add.text(config.width * 0.2, config.height * 0.9, '→', { fontSize: '30px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 15, y: 8 } }).setOrigin(0.5).setInteractive().setScrollFactor(0);
+    mobileJumpBtn = this.add.text(config.width * 0.9, config.height * 0.9, 'JUMP', { fontSize: '24px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 15, y: 8 } }).setOrigin(0.5).setInteractive().setScrollFactor(0);
 
     mobileLeftBtn.on('pointerdown', () => player.setVelocityX(-160));
     mobileLeftBtn.on('pointerup', () => player.setVelocityX(0));
@@ -143,17 +142,20 @@ function createGameElements() {
     });
 
     // Create in-game pause button
-    pauseBtn = this.add.text(config.width - 50, 30, '⏸️', { fontSize: '30px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 10, y: 5 } }).setOrigin(0.5).setInteractive().setScrollFactor(0);
+    pauseBtn = this.add.text(config.width - 40, 25, '⏸️', { fontSize: '24px', fill: '#ffffff', backgroundColor: '#333333', padding: { x: 8, y: 4 } }).setOrigin(0.5).setInteractive().setScrollFactor(0);
     pauseBtn.on('pointerdown', () => togglePause.call(this));
 }
 
 function spawnInitialObjects() {
+    enemies.clear(true, true);
+    collectibles.clear(true, true);
+
     for (let i = 0; i < 4; i++) {
-        let enemy = enemies.create(200 + i * 150, 0, 'enemy_sprite').setScale(0.6).setSize(28, 28);
+        let enemy = enemies.create(config.width * (0.2 + i * 0.15), 0, 'enemy_sprite').setScale(0.3).setSize(28, 28); // Reduced scale
         enemy.setBounce(1).setCollideWorldBounds(true).setVelocity(Phaser.Math.Between(-200, 200), 20);
     }
     for (let i = 0; i < 12; i++) {
-        let collectible = collectibles.create(12 + i * 70, 0, 'gem_sprite').setScale(0.4).setSize(14, 14);
+        let collectible = collectibles.create(config.width * (0.05 + i * 0.07), 0, 'gem_sprite').setScale(0.2).setSize(14, 14); // Reduced scale
         collectible.setBounceY(Phaser.Math.FloatBetween(0.4, 0.8));
     }
 }
@@ -212,6 +214,7 @@ function handleBackgroundChanges(time) {
     if (time > backgroundTimer) {
         backgroundIndex = (backgroundIndex + 1) % 3;
         currentBackground.setTexture('bg' + (backgroundIndex + 1));
+        currentBackground.setScale(Math.max(config.width / this.textures.get('bg' + (backgroundIndex + 1)).width, config.height / this.textures.get('bg' + (backgroundIndex + 1)).height));
         backgroundTimer = time + 30000;
     }
 }
@@ -239,7 +242,7 @@ function hitEnemy(player, enemy) {
         gameState = 'gameOver';
         this.physics.pause();
         player.setTint(0xff0000);
-        this.add.text(480, 270, 'GAME OVER', { fontSize: '64px', fill: '#ff0000' }).setOrigin(0.5);
+        this.add.text(config.width / 2, config.height / 2, 'GAME OVER', { fontSize: '64px', fill: '#ff0000' }).setOrigin(0.5);
         setTimeout(() => {
             this.children.removeAll();
             createMainMenu.call(this);
